@@ -1,0 +1,361 @@
+﻿Chapter 30
+
+QVM × Celestia
+Data Availability & Audit Memory Compatibility Analysis
+
+Karel Cápek
+
+Abstract
+This chapter evaluates Celestia as a data availability substrate within
+the Quantum Virtual Machine architecture of the Quansistor Field Com-
+puting stack. Celestia is not treated as an execution environment, a
+source of computational truth, or a provider of ordering semantics. Its
+role is strictly constrained to availability: ensuring that QVM traces,
+fingerprints, and audit artifacts remain publicly retrievable and crypto-
+graphically verifiable over time.
+Within the QFC execution model, correctness is defined exclusively by
+deterministic replay, operator semantics, and independent verification
+performed by SMRK Probes and Verifiers. Availability layers may support
+these processes by preserving access to the artifacts required for replay and
+validation, but they must not participate in acceptance, interpretation, or
+semantic collapse. Celestia is therefore analyzed as a modular persistence
+fabric rather than a ledger of record.
+The chapter establishes explicit non-dependencies required for compatibil-
+ity. QVM semantics must not depend on Celestia consensus rules, block
+ordering, inclusion narratives, or sampling outcomes. Commitments
+published to Celestia are interpreted only as availability guarantees, not
+as assertions of correctness, validity, or execution order.
+
+Under these constraints, the chapter specifies how Celestia can be safely integrated as a long-term
+audit memory for QVM systems. By decoupling availability from execution and semantics,
+Celestia strengthens replayability, auditability, and historical verifiability of multichain execution
+without introducing new trust assumptions or semantic coupling within the QFC stack.
+
+1 Chain Reality Check: What Celestia Actually Provides
+Celestia is a modular blockchain focused on data availability and consensus, explicitly decoupled
+from execution and application semantics. It enables clients to verify that data has been made
+available through data availability sampling, without requiring execution of that data.
+From a QVM perspective, Celestia provides:
+
+• scalable publication of arbitrary data blobs,
+• verifiable availability guarantees through sampling,
+• consensus over availability, not over meaning or execution,
+• a design explicitly intended to be used by external execution systems.
+
+
+
+Celestia does not provide a virtual machine for application logic, nor does it define execution
+semantics. This makes it unsuitable as an execution venue, but highly suitable as an availability
+layer for replay artifacts.
+
+2 What QVM Must Not Depend On (Celestia Non-Dependencies)
+This section is normative.
+
+2.1 No Dependence on Execution Semantics
+Celestia provides no execution semantics. QVM must not attempt to treat Celestia as a VM,
+interpreter, or computation environment.
+Any design that assumes execution or state transitions on Celestia is non-compliant.
+
+2.2 No Dependence on Ordering or Finality
+Celestia block ordering and finality must not participate in QVM semantics or acceptance.
+Inclusion of data on Celestia proves availability, not correctness, not ordering, and not causality.
+
+2.3 No Dependence on Consensus as Truth
+Celestia consensus ensures that data is available to the network. It does not assert what the data
+means. QVM must not treat Celestia inclusion as validation of trace correctness or acceptance.
+
+2.4 Implication for QVM-ISA
+QVM-ISA must not include:
+
+• instructions that wait for Celestia confirmation as correctness,
+• branching based on Celestia inclusion or height,
+• semantics derived from Celestia consensus state.
+
+3 What QVM Can Safely Extract from Celestia
+Celestia offers a critical capability for QVM: durable, verifiable availability of replay artifacts.
+
+3.1 Trace Availability at Scale
+Celestia is well suited for publishing:
+
+• canonical traces τ ,
+• trace commitments (TraceID),
+• fingerprint material (when disclosure is permitted),
+• forensic replay artifacts and divergence reports.
+
+659
+
+
+
+These artifacts can be retrieved by any verifier capable of sampling and verifying availability,
+without trusting a single storage provider.
+
+3.2 Separation of Availability from Acceptance
+
+By using Celestia as an availability layer, QVM ensures that:
+
+• acceptance does not depend on storage providers,
+
+• replay artifacts remain accessible even if coordination or execution venues fail,
+
+• audit memory is decoupled from governance and execution churn.
+
+This separation is aligned with QVM design laws: availability supports verification, but does not
+define truth.
+
+3.3 Compact Commitments with External Storage
+
+QVM may publish:
+
+• full traces for high-value or long-lived artifacts,
+
+• compressed traces or chunked blobs for large executions,
+
+• pointers to off-chain archives, bound by commitment and mirrored on Celestia.
+
+Celestia functions as a public availability backstop.
+
+4 Role Mapping: Celestia Inside the QVM Field
+Celestia plays a pure availability role within QVM.
+
+4.1 Primary Role
+
+• Availability Plane: long-term, verifiable publication of traces, fingerprints, divergence
+reports, and audit artifacts.
+
+4.2 Explicitly Forbidden Roles
+
+• Execution Venue: forbidden.
+
+• Truth Oracle: forbidden.
+
+• Temporal Authority: forbidden (ordering is non-semantic).
+
+Celestia must remain optional. QVM must continue to operate with reduced audit memory if
+Celestia is unavailable.
+
+660
+
+
+
+5 Failure Containment: Celestia Failure Does Not Affect Accep-
+tance
+
+5.1 Celestia Unavailability
+If Celestia becomes unavailable:
+
+• trace publication is deferred or rerouted to alternate availability layers,
+• acceptance continues based on replay and available artifacts,
+• audits may rely on secondary archives temporarily.
+
+5.2 Data Pruning or Retention Policy Changes
+If Celestia modifies retention or pricing policies, QVM treats this as an operational event. Policies
+may adapt publication strategy without altering semantics.
+
+5.3 Censorship Attempts
+Celestia’s sampling-based availability makes selective censorship difficult, but not impossible.
+Censorship affects availability strength, not correctness.
+
+6 QVM-ISA Interaction Surface with Celestia
+
+6.1 Permitted Instruction Class
+• OP_PUBLISH_AVAIL: publish trace blobs or artifact bundles addressed by Tra-
+
+ceID/FingerprintID commitments to Celestia.
+
+This instruction returns an availability reference only.
+
+6.2 Forbidden Instruction Classes
+• instructions that treat availability as acceptance,
+• instructions that branch on Celestia block properties,
+• instructions that assume permanence guarantees beyond policy.
+
+6.3 Retrieval Rule
+Any verifier or auditor must be able to retrieve artifacts from Celestia and validate integrity
+using commitments alone, without trusting Celestia semantics.
+
+7 Verdict
+Celestia is a strong fit for QVM as a data availability and audit memory substrate.
+Celestia contributes:
+
+661
+
+
+
+• scalable, verifiable availability of replay artifacts,
+• separation of storage from execution and coordination,
+• resilience against single-provider archival failure.
+
+Celestia must not be used as:
+
+• a source of correctness,
+• a temporal or causal authority,
+• an execution environment.
+
+When used strictly as an availability plane, Celestia significantly strengthens QVM’s long-term
+verifiability without introducing semantic coupling.
+
+662
+
+
+
+Appendix A
+
+Celestia → QVM Availability Patterns (Trace Publishing and
+Retrieval)
+This appendix defines concrete patterns for using Celestia as a QVM availability plane. The
+objective is to guarantee that replay artifacts remain publicly retrievable and integrity-verifiable
+by commitment, without importing Celestia ordering or consensus narratives into QVM semantics.
+The guiding rule is:
+
+Celestia provides availability of artifacts; SMRK provides truth of computation.
+Availability strengthens auditability, but it is not acceptance.
+
+A.1 Artifact Taxonomy
+
+QVM artifacts published to availability layers are grouped into:
+
+• Trace Artifacts: canonical trace τ , trace schema version, TraceID.
+• State Artifacts: canonical state encodings (when disclosure is permitted), state commit-
+
+ment roots, chunk manifests.
+• Verification Artifacts: verifier results, quorum decisions, DecisionID.
+• Divergence Artifacts: divergence events, forensic replay bundles, reason codes.
+• Policy Artifacts: PolicyID bodies, activation events, upgrade logs.
+
+Celestia is recommended for Trace Artifacts and Divergence Artifacts by default, and optionally
+for Policy Artifacts.
+
+A.2 Content Addressing and Integrity Binding
+
+All availability publication must be content-addressed.
+For any artifact blob X:
+
+CID(X) := H(canonical_encode(X)).
+
+The integrity rule is:
+
+Retrieval is valid if and only if the recomputed commitment equals the referenced
+CID/TraceID/FingerprintID commitment.
+
+Celestia receipts and block references may be stored as metadata but must never participate in
+acceptance predicates.
+
+663
+
+
+
+A.3 Pattern 1: Single Trace Blob Publication
+
+Use case: small traces.
+
+1. Compute TraceID = H(τ).
+2. Publish a blob containing:
+
+X := (τ, trace_schema_version,OperatorID,PolicyID).
+
+3. Record the availability reference as:
+
+AvailRef := (TraceID,CelestiaPointer).
+
+Replay guarantee: any verifier can retrieve X, verify TraceID, and replay deterministically.
+
+A.4 Pattern 2: Chunked Trace Publication (Large Traces)
+
+Use case: large traces requiring chunking.
+Split τ into chunks τ1, . . . , τm and define:
+
+ChunkIDi := H(τi), ManifestID := H(manifest),
+
+where the manifest contains ordered chunk commitments.
+A minimal manifest is:
+
+M := (TraceID,m, {(idx = i,ChunkIDi)}mi=1, schema_version).
+
+Publication:
+• publish all chunks (order irrelevant),
+• publish manifest M ,
+• store pointers by (ManifestID, TraceID).
+
+Reconstruction rule: verifiers reconstruct τ by manifest-ordered chunk concatenation; ordering
+is defined by the manifest, not by Celestia.
+
+A.5 Pattern 3: Bundle Publication (Trace + Verifier Results)
+
+Use case: compact “audit bundle” for a step.
+Define an audit bundle:
+
+B := (τ,TraceID,FingerprintID, {Ri}i∈W ,DecisionID,PolicyID).
+
+Publish B as a single blob when feasible, otherwise chunk it by the rules above.
+Benefit: third-party auditors can validate a step from a single retrieval.
+
+664
+
+
+
+A.6 Pattern 4: Divergence Bundle Publication
+Use case: preserving forensic evidence.
+A divergence bundle contains:
+
+• divergence event class and implicated set,
+• all conflicting verifier outputs,
+• the trace and any alternative traces,
+• forensic replay notes and root-cause hypotheses,
+• recommended policy actions (quarantine, deweighting, exclusion).
+
+Publish divergence bundles to Celestia to ensure long-term audit memory even if execution
+venues or coordination planes change.
+
+A.7 Pattern 5: Dual-Path Availability (Celestia + Secondary Archive)
+Celestia should be treated as one availability path among several.
+Recommended dual-path practice:
+
+• publish trace artifacts to Celestia,
+• mirror the same artifacts to a secondary archive (e.g., content-addressed storage),
+• bind both pointers by the same TraceID/ManifestID commitments.
+
+Rule: any single availability provider may fail without loss of replay artifacts.
+
+A.8 Retrieval Workflow for Verifiers
+A verifier retrieving from Celestia follows:
+
+1. fetch artifact by pointer,
+2. recompute commitment (TraceID / ManifestID),
+3. reject if mismatch,
+4. reconstruct trace if chunked (manifest ordering),
+5. replay deterministically,
+6. emit verification result with references to retrieved artifacts.
+
+Celestia block heights, ordering, and inclusion narratives must not be used.
+
+A.9 Degraded Availability Mode
+If Celestia is unavailable:
+
+• verifiers retrieve from secondary archives,
+• publication is deferred and later backfilled to Celestia,
+• acceptance may proceed if policy permits trace availability via alternate paths.
+
+665
+
+
+
+Celestia strengthens audit memory but must not be a correctness dependency.
+
+A.10 Recommended Policy Constraints (Prototype Guidance)
+Prototype policies should specify:
+
+• which artifact classes must be published to Celestia (e.g., traces, divergence bundles),
+• maximum tolerated unavailability window before deferral or reroute,
+• minimal redundancy requirements (Celestia + at least one secondary path),
+• maximum blob sizes and chunking rules.
+
+These constraints are operational and must not affect semantic replay.
+
+A.11 Normative Appendix Requirements
+1. All artifacts published to Celestia must be verifiable by commitment alone.
+2. Chunk ordering must be defined by manifest commitments, not by Celestia ordering.
+3. Celestia inclusion must never participate in acceptance predicates.
+4. Dual-path availability is recommended; single-provider reliance is discouraged.
+5. Celestia unavailability must reduce availability strength only, not correctness.
+
+666
